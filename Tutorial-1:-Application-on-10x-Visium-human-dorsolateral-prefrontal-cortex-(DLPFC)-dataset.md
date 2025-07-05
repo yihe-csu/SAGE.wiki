@@ -255,6 +255,7 @@ SAGE.plot.plot_neighbors_cut(adata,
                    colorbar_loc=None,
                    show=True)
 ```
+![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/DLPFC_151673_cut_plot.png)
 
 ## 3. Run SAGE
 
