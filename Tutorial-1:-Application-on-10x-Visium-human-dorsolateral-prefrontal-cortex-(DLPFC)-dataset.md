@@ -2,14 +2,6 @@ Here, we present a re-analysis of **representative slice 151673** from the human
 
 This tutorial demonstrates how to identify spatial domains in 10X Visium spatial transcriptomics data using our unsupervised model, **SAGE**. If you are interested in using the trained models provided in our paper, please visit the following link: ( ).
 
-# Tutorial 1: Application on 10x Visium human dorsolateral prefrontal cortex (DLPFC) dataset.
-
-
-
-Here, we present a re-analysis of **representative slice 151673** from the human dorsolateral prefrontal cortex (DLPFC) dataset. Maynard et al. manually annotated the cortical layers and white matter (WM) of the DLPFC based on morphological features and gene expression markers. The processed data can be accessed at the following link: ( ).
-
-This tutorial demonstrates how to identify spatial domains in 10X Visium spatial transcriptomics data using our unsupervised model, **SAGE**. If you are interested in using the trained models provided in our paper, please visit the following link: ( ).
-
 ## Identify HSGs
 
 ## 1. Load SAGE and its dependent packages
