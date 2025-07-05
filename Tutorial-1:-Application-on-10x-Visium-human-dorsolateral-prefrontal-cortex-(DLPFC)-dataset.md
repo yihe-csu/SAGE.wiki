@@ -2,6 +2,14 @@ Here, we present a re-analysis of **representative slice 151673** from the human
 
 This tutorial demonstrates how to identify spatial domains in 10X Visium spatial transcriptomics data using our unsupervised model, **SAGE**. If you are interested in using the trained models provided in our paper, please visit the following link: ( ).
 
+# Tutorial 1: Application on 10x Visium human dorsolateral prefrontal cortex (DLPFC) dataset.
+
+
+
+Here, we present a re-analysis of **representative slice 151673** from the human dorsolateral prefrontal cortex (DLPFC) dataset. Maynard et al. manually annotated the cortical layers and white matter (WM) of the DLPFC based on morphological features and gene expression markers. The processed data can be accessed at the following link: ( ).
+
+This tutorial demonstrates how to identify spatial domains in 10X Visium spatial transcriptomics data using our unsupervised model, **SAGE**. If you are interested in using the trained models provided in our paper, please visit the following link: ( ).
+
 ## Identify HSGs
 
 ## 1. Load SAGE and its dependent packages
@@ -40,16 +48,12 @@ device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
 # the location of R, which is necessary for mclust algorithm. Please replace the path below with local R installation path
 os.environ['R_HOME'] = 'E:\\R-4.4.1'
 
+base_path = "C:/Users/heyi/Desktop/code_iteration/SAGE-main"
+Dataset = "DLPFC_151673"
 
-Dataset_List=range(0,34)
-i=15
-Dataset = f'Data_{Dataset_List[i]}'
-
-file_fold = 'E:\\Data\\SDMbench\\'
-
-
+file_fold = f'{base_path}/Dataset/{Dataset}/'
 # Set directory (If you want to use additional data, please change the file path)
-output_dir=f"E:/SAGE_workflow/{Dataset}"
+output_dir=f"{base_path}/Result/{Dataset}"
 output_process_dir = output_dir + "/process_data"
 output_result_dir = output_dir + "/result_data"
 if not os.path.exists(output_dir):
@@ -61,14 +65,22 @@ if not os.path.exists(output_result_dir):
 
 
 # Read data from input_dir
-adata=sc.read_h5ad(file_fold+f"\\{Dataset}.h5ad")
-adata = adata[np.logical_not(adata.obs['Region'].isna())]#remove NAN
+adata = sc.read_visium(file_fold, count_file='filtered_feature_bc_matrix.h5', load_images=True)
 adata.var_names_make_unique()
 adata.raw =adata.copy()
-adata
 
-AnnData object with n_obs × n_vars = 3611 × 33538
-    obs: 'in_tissue', 'array_row', 'array_col', 'Region'
+# add ground_truth
+df_meta = pd.read_csv(file_fold + '/metadata.tsv', sep='\t')
+df_meta_layer = df_meta['layer_guess']
+adata.obs['ground_truth'] = df_meta_layer.values
+# filter out NA nodes
+adata = adata[~pd.isnull(adata.obs['ground_truth'])]
+adata
+```
+
+```
+View of AnnData object with n_obs × n_vars = 3611 × 33538
+    obs: 'in_tissue', 'array_row', 'array_col', 'ground_truth'
     var: 'gene_ids', 'feature_types', 'genome'
     uns: 'spatial'
     obsm: 'spatial'
@@ -89,9 +101,8 @@ sc.pp.pca(adata, n_comps=50, mask_var="highly_variable", svd_solver='arpack')
 ## 4. Multi-resolution Consensus Clustering
 
 ```python
-#["leiden","mclust"]
-con_method = "mclust"  
-con_range = ( 3, 10 , 1)
+con_method = "mclust"  #["leiden","mclust"]
+con_range = ( 2, 9 , 1)
 con_use_rep = 'X_pca'
 n_neig_coord=6
 n_neig_feat =6
@@ -120,28 +131,28 @@ Type 'citation("mclust")' for citing this R package in publications.
 
 fitting ...
   |======================================================================| 100%
-Running mclust clustering:  14%|████████▏                                                | 1/7 [00:09<00:54,  9.09s/it]
+Running mclust clustering:  14%|████████▏                                                | 1/7 [00:08<00:52,  8.81s/it]
 fitting ...
   |======================================================================| 100%
-Running mclust clustering:  29%|████████████████▎                                        | 2/7 [00:18<00:45,  9.10s/it]
+Running mclust clustering:  29%|████████████████▎                                        | 2/7 [00:17<00:44,  8.87s/it]
 fitting ...
   |======================================================================| 100%
-Running mclust clustering:  43%|████████████████████████▍                                | 3/7 [00:30<00:41, 10.37s/it]
+Running mclust clustering:  43%|████████████████████████▍                                | 3/7 [00:26<00:35,  8.85s/it]
 fitting ...
   |======================================================================| 100%
-Running mclust clustering:  57%|████████████████████████████████▌                        | 4/7 [00:40<00:31, 10.56s/it]
+Running mclust clustering:  57%|████████████████████████████████▌                        | 4/7 [00:37<00:29,  9.72s/it]
 fitting ...
   |======================================================================| 100%
-Running mclust clustering:  71%|████████████████████████████████████████▋                | 5/7 [00:52<00:21, 10.79s/it]
+Running mclust clustering:  71%|████████████████████████████████████████▋                | 5/7 [00:48<00:20, 10.10s/it]
 fitting ...
   |======================================================================| 100%
-Running mclust clustering:  86%|████████████████████████████████████████████████▊        | 6/7 [01:04<00:11, 11.29s/it]
+Running mclust clustering:  86%|████████████████████████████████████████████████▊        | 6/7 [00:59<00:10, 10.33s/it]
 fitting ...
   |======================================================================| 100%
-Running mclust clustering: 100%|█████████████████████████████████████████████████████████| 7/7 [01:16<00:00, 10.93s/it]
->>> mclust clustering finished. Time elapsed: 76.50 seconds
+Running mclust clustering: 100%|█████████████████████████████████████████████████████████| 7/7 [01:10<00:00, 10.10s/it]
+>>> mclust clustering finished. Time elapsed: 70.71 seconds
 >>> Computing consensus matrix...
->>> Consensus matrix computed. Time elapsed: 0.38 seconds
+>>> Consensus matrix computed. Time elapsed: 0.36 seconds
 >>> Performing final Leiden clustering on consensus matrix...
 >>> Consensus clustering completed.
 >>> adata.obs['pre_domain'] generated!
@@ -152,18 +163,18 @@ Running mclust clustering: 100%|████████████████
 ## 5.Topic Selection via Supervised Learning
 
 ```
-SAGE.preprocess.topics_selection(adata, n_topics=40)
+SAGE.preprocess.topics_selection(adata, n_topics=30)
 ```
 
 ```python
 >>> Start the genes_mri calculation ...
->>> Finish genes_mri calculation! Time taken: 8.98 seconds
+>>> Finish genes_mri calculation! Time taken: 8.41 seconds
 >>> adata.var['genes_mri'] generated!
 >>> Step1: Starting NMF calculation...
->>> NMF completed. 40 topics identified. Time taken: 41.71 seconds
+>>> NMF completed. 30 topics identified. Time taken: 32.20 seconds
 >>> Step2: Filtering based on Topics Moran's I values...
 >>> Stpe3: Filtering based on Random Forest importances...
->>> 14 topics selected !
+>>> 17 topics selected !
 >>> adata.obsm['W_nmf'], adata.varm['H_nmf'] generate!
 >>> adata.uns['topic_mri_list'] generate!
 >>> adata.uns['sorted_indices_imp'] generate!
@@ -177,7 +188,7 @@ SAGE.plot.plot_topics(adata,
                     uns_key="final_topics", 
                     img_key=None, 
                     spot_size=180, 
-                    ncols=9,
+                    ncols=5,
                     figsize=(4, 4),
                     fontsize=10,
                     frameon=False, 
@@ -211,8 +222,8 @@ percentile_genes
 11     11     PODXL2         138       KLF3        2925
 12     12   SLC9A3R1          65     CC2D1A        2893
 13     13     TMSB4X          95     ZNF593        2908
-number_svgs:627
-number_no_svgs:1259
+number_svgs:707
+number_no_svgs:1289
 >>> HSGs selected!
 >>> adata.uns['HSG'] generate!
 >>> adata.varm['gene_topic_corr'] generate! (method='pearson')
@@ -227,23 +238,17 @@ number_no_svgs:1259
 SAGE.preprocess.optimize_graph_topology(
     adata,
     n_neig_coord=6,
-    cut_side_thr=0.5,
+    cut_side_thr=0.3,
     min_neighbor=2,
-    n_neig_feat=9,
-    verbose=True,
-    use_rep="Region"
+    n_neig_feat=15,
 )
 ```
 
 ```python
 >>> Graph_coord constructed!
 >>> adata.obsm['adj_opt'] generate!
-Removed edges (cut-side): 4379
-Cut-side accuracy: 0.128
 >>> Graph_feat constructed!
 >>> adata.obsm['adj_feat'] generate!
-Added edges (add-side): 7231
-Add-side accuracy: 0.744
 ```
 
 ## 2. Draw SAG edge
@@ -263,10 +268,8 @@ SAGE.plot.plot_neighbors_cut(adata,
 
 ```python
 # define model
-model = SAGE.SAGE(adata, 
-                  device=device, 
-                  epochs=600)
-adata  = model.train(epochs_t = 600)
+model = SAGE.SAGE(adata, device=device, epochs=800)
+adata = model.train()
 ```
 
 ```
@@ -276,7 +279,7 @@ Optimization finished for ST data
 ## 4. Domain clustering
 
 ```python
-n_clusters = len(adata.obs["Region"].unique())
+n_clusters = len(adata.obs["ground_truth"].unique())
 ```
 
 ```python
@@ -320,51 +323,35 @@ Corr CSV file has been saved to E:/SAGE_workflow/Data_9/process_data\Corr_genes_
 # Read data
 adata = sc.read(output_result_dir+'/result.h5')
 
-# Plot clustering results
+# Plot clustering results and Calculate NMI
+combine_palette = {
+    '0': '#F4E8B8',   '1': '#058187',   '2': '#632621',   '3': '#F4E8B8',
+    '4': '#B44541',   '5': '#0C4DA7',   '6': '#EEC30E',   '7': '#8F0100',
+    'Layer1': '#EEC30E', 'Layer2': '#0C4DA7', 'Layer3': '#F4E8B8', 'Layer4': '#B44541',
+    'Layer5': '#632621', 'Layer6': '#058187', 'WM': '#8F0100'
+                  }
 plt.rcParams["figure.figsize"] = (4,4)
+labels_true = adata.obs["ground_truth"]
+labels_pred = adata.obs["domain"]
+NMI = metrics.normalized_mutual_info_score(labels_true, labels_pred)
 sc.pl.spatial(adata, 
             img_key = None, 
             spot_size = 180,
-            color = ["Region","domain"],
-            title = ["Manual annotation",'clustering'],                
+            color = ["ground_truth","domain"],
+            title = ["Manual annotation",f'151673 (NMI={NMI:.3f})'], 
+            palette=combine_palette,  
             na_in_legend = False,
+            frameon=False,
             ncols = 2,
-            size = 1)
+            size = 1,
+            show= False)
 ```
 
-## 7. Calculate ARI and NMI
+## 7. Plot UMAP and PAGA graph
 
 ```python
-labels_true = adata.obs["Region"]
-labels_pred = adata.obs["domain"]
-X = adata.obsm["emb_latent_att"]
-ARI = metrics.adjusted_rand_score(labels_true, labels_pred)
-NMI = metrics.normalized_mutual_info_score(labels_true, labels_pred)
-SC = metrics.silhouette_score(X, labels_pred)
-print(f">>> ARI:{ARI:.3f}")
-print(f">>> NMI:{NMI:.3f}")
-print(f">>>  SC:{SC:.3f}")
-```
-
-```
->>> ARI:0.575
->>> NMI:0.713
->>>  SC:0.123
-```
-
-## 8. Plot UMAP and PAGA graph
-
-```python
-embedding = adata.obsm["emb_latent_att"]
-np.savetxt(output_result_dir+"/embedding.txt",embedding)
-```
-
-```python
-# adata = sc.read(output_result_dir+'/result.h5')
-# adata.var_names_make_unique()
-
 SAGE_embed = pd.read_csv(output_result_dir+"/embedding.txt",header = None, delim_whitespace=True)
-labels_true = adata.obs["Region"].copy()
+labels_true = adata.obs["ground_truth"].copy()
 SAGE_embed.index = labels_true.index
 adata.obsm["SAGE"] = SAGE_embed
 
@@ -372,9 +359,43 @@ adata.obsm["SAGE"] = SAGE_embed
 plt.rcParams["figure.figsize"] = (6,5)
 sc.pp.neighbors(adata, use_rep="SAGE")
 sc.tl.umap(adata)
-sc.tl.paga(adata,groups='Region')
-sc.pl.paga_compare(adata, color="Region",random_state=1,
-                             size = 35,legend_fontsize=10,  node_size_scale=10,
-                             frameon=False, show = False,fontoutline = 2)
+sc.tl.paga(adata,groups='ground_truth')
+
+fig, axes = plt.subplots(1, 2, figsize=(15, 6))
+
+sc.pl.umap(adata,
+           color='ground_truth',
+           palette=combine_palette,
+           legend_loc='on data',
+           legend_fontoutline=5,
+           add_outline=True, s=150,
+           outline_width=(0.8, 0.05),
+           legend_fontsize=25,
+           frameon=False,
+           ax=axes[0],   
+           show=False)  
+
+axes[0].set_title('UMAP', fontsize=25)
+
+umap_coords = pd.DataFrame(adata.obsm['X_umap'],
+                           index=adata.obs.index,
+                           columns=['UMAP1', 'UMAP2'])
+
+clusters = adata.obs['ground_truth'].astype(str)
+cluster_centers = umap_coords.groupby(clusters).mean()
+
+sc.pl.paga(adata,
+           color='ground_truth',
+           pos=cluster_centers.values,
+           node_size_scale=30,
+           fontoutline=5,
+           frameon=False,
+           edge_width_scale=3,
+           fontsize=25,
+           fontweight='bold',
+           ax=axes[1], 
+           show=False)
+
+axes[1].set_title('PAGA', fontsize=25)
 ```
 
