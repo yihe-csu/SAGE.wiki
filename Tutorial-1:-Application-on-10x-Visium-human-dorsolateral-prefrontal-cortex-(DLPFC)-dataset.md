@@ -333,6 +333,7 @@ sc.pl.spatial(adata,
             size = 1,
             show= False)
 ```
+![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/DLPFC_151673_Manual_Domain.png)
 
 ## 7. Plot UMAP and PAGA graph
 
@@ -385,3 +386,4 @@ sc.pl.paga(adata,
 
 axes[1].set_title('PAGA', fontsize=25)
 ```
+![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/DLPFC_151673_UMAP_PAGA.png)
