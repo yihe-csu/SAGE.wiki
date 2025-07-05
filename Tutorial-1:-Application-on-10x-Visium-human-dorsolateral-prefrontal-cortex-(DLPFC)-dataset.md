@@ -189,12 +189,12 @@ SAGE.plot.plot_topics(adata,
                     show=True)
 ```
 
-
+![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/DLPFC_1515673_topic_plot.png)
 
 ## 7. Construction of high-specificity genes (HSGs)
 
 ```python
-SAGE.preprocess.genes_selection(adata, n_genes=3000, lower_p=15, upper_p=99)
+SAGE.preprocess.genes_selection(adata, n_genes=3000)
 ```
 
 ```python
@@ -304,11 +304,6 @@ SAGE.utils.export_H_zscore_to_csv(adata, out_dir=output_process_dir)
 SAGE.utils.export_Corr_to_csv(adata, out_dir=output_process_dir)
 ```
 
-```
-Zscore CSV file has been saved to E:/SAGE_workflow/Data_9/process_data\Zscore_genes_topics.csv
-Corr CSV file has been saved to E:/SAGE_workflow/Data_9/process_data\Corr_genes_topics.csv
-```
-
 ## 6. Plot clustering results
 
 ```python
@@ -390,4 +385,3 @@ sc.pl.paga(adata,
 
 axes[1].set_title('PAGA', fontsize=25)
 ```
-
