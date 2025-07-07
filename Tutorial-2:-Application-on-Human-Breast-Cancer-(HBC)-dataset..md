@@ -167,7 +167,7 @@ SAGE.plot.plot_topics(adata,
                     show=False)
 ```
 
-
+![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Human_Breast_Cancer_topic_plot.png)
 
 ## 7. Construction of high-specificity genes (HSGs)
 
@@ -239,6 +239,8 @@ SAGE.plot.plot_neighbors_cut(adata,
                    colorbar_loc=None,
                    show=False)
 ```
+
+![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Human_Breast_Cancer_cut_plot.png,wight=400)
 
 ## 3. Run SAGE
 
@@ -352,6 +354,7 @@ sc.pl.spatial(adata,
 plt.tight_layout()
 plt.show()
 ```
+![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Human_Breast_Cancer_Domain.png)
 
 ## 7. Marker genes detection
 
@@ -394,4 +397,6 @@ SAGE.plot.plot_marker_genes(
     palette_dict=combine_palette,
 )
 ```
+![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Human_Breast_Cancer_Topic_Domain.png)
+![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Human_Breast_Cancer_Topic_Domain_2.png)
 
