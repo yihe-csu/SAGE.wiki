@@ -239,8 +239,7 @@ SAGE.plot.plot_neighbors_cut(adata,
                    colorbar_loc=None,
                    show=False)
 ```
-
-![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Human_Breast_Cancer_cut_plot.png,wight=400)
+<img src="https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Human_Breast_Cancer_cut_plot.png?raw=true" width="400">
 
 ## 3. Run SAGE
 
