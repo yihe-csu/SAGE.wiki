@@ -163,7 +163,7 @@ SAGE.plot.plot_topics(adata,
                     show=False)
 ```
 
-
+![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Mouse_Brain_Merge_Topic.png)
 
 ## 7. Construction of high-specificity genes (HSGs)
 
@@ -247,6 +247,7 @@ SAGE.plot.plot_neighbors_cut(adata,
                    colorbar_loc=None,
                    show=False)
 ```
+<img src="https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Mouse_Brain_Merge_cut_plot.png?raw=true" width="400">
 
 ## 3. Run SAGE
 
@@ -345,6 +346,7 @@ sc.pl.spatial(adata,
 plt.tight_layout()
 plt.show()
 ```
+![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Mouse_Brain_Merge_Domain.png)
 
 ## 7. Marker genes detection
 
@@ -386,6 +388,8 @@ SAGE.plot.plot_marker_genes(
     show_title=True,palette_dict=cluster_palette
 )
 ```
+![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Mouse_Brain_Merge_Topic_Domain_1.png)
+![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Mouse_Brain_Merge_Topic_Domain_2.png)
 
 ## 8. Plot UMAP and PAGA graph
 
@@ -444,4 +448,4 @@ sc.pl.paga(adata,
 
 axes[1].set_title('PAGA', fontsize=20)
 ```
-
+![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Mouse_Brain_Merge_UMAP_PAGA.png)
