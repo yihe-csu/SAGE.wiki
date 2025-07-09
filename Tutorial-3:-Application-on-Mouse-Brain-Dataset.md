@@ -1,12 +1,8 @@
-**Tutorial 3: Application on Mouse Brain Dataset**
-
 This tutorial demonstrates the analysis of spatial transcriptomics data from the **mouse brain**, a complex tissue with fine-grained and highly organized anatomical structures. To evaluate the **generalization capability and structural robustness** of our unsupervised model **SAGE**, we apply it to the **10x Visium mouse brain dataset**, using a fixed number of clusters (n = 26).
 
 The dataset includes a **sagittal section composed of anterior and posterior brain slices**. We integrate these two slices to assess the **continuity of gene expression** and **structural consistency at the slice junctions**. The inferred spatial domains are validated against the **Allen Mouse Brain Atlas** to ensure biological relevance and accuracy.
 
-The raw data used in this tutorial is publicly available from the 10x Genomics support website: https://support.10xgenomics.com/
-
-If you are interested in using the **processed data** or **pretrained models** used in our study, please visit: ( ).
+Due to the large size of the processed dataset, we have uploaded it to Figshare: 🔗 https://figshare.com/articles/dataset/Mouse_Brain_Merge/29492798. Please download the dataset and place it in the appropriate directory before running this tutorial.
 
 ## Identify HSGs
 
