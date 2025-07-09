@@ -111,10 +111,6 @@ SAGE.consensus_clustering(adata,
 
 ```
 >>> Starting leiden clustering...
-Running leiden clustering:   0%|                                                                | 0/29 [00:00<?, ?it/s]C:\Users\heyi\Desktop\code_iteration\SAGE-main\SAGE\preprocess.py:422: FutureWarning: In the future, the default backend for leiden will be igraph instead of leidenalg.
-
- To achieve the future defaults please pass: flavor="igraph" and n_iterations=2.  directed must also be False to work with igraph's implementation.
-  sc.tl.leiden(adata, resolution=param, random_state=0)
 Running leiden clustering: 100%|███████████████████████████████████████████████████████| 29/29 [00:08<00:00,  3.31it/s]
 >>> leiden clustering finished. Time elapsed: 15.43 seconds
 >>> Computing consensus matrix...
