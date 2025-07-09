@@ -1,5 +1,4 @@
-**This tutorial demonstrates the analysis of a representative sample from the Human Breast Cancer (HBC) spatial transcriptomics dataset.**
- The dataset includes expert-annotated tissue domains such as invasive ductal carcinoma (IDC), ductal/lobular carcinoma in situ (DCIS/LCIS), tumor edge, and healthy tissue. We apply our unsupervised model, **SAGE**, to identify spatial domains by integrating gene expression and spatial context. The processed data can be accessed at the following link: 🔗 https://github.com/yihe-csu/SAGE/tree/main/Dataset/Human_Breast_Cancer.
+This tutorial demonstrates the analysis of a representative sample from the Human Breast Cancer (HBC) spatial transcriptomics dataset. The dataset includes expert-annotated tissue domains such as invasive ductal carcinoma (IDC), ductal/lobular carcinoma in situ (DCIS/LCIS), tumor edge, and healthy tissue. We apply our unsupervised model, **SAGE**, to identify spatial domains by integrating gene expression and spatial context. The processed data can be accessed at the following link: 🔗 https://github.com/yihe-csu/SAGE/tree/main/Dataset/Human_Breast_Cancer.
 
 
 ## Identify HSGs
