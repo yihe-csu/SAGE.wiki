@@ -163,7 +163,7 @@ SAGE.plot.plot_topics(adata,
                     show=False)
 ```
 
-
+![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Zebrafish_melanomas_Topic.png)
 
 ## 7. Construction of high-specificity genes (HSGs)
 
@@ -242,6 +242,7 @@ SAGE.plot.plot_neighbors_cut(adata,
                    colorbar_loc=None,
                    show=False)
 ```
+<img src="https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Zebrafish_melanomas_cut_plot.png?raw=true" width="400">
 
 ## 3. Run SAGE
 
@@ -338,6 +339,7 @@ plt.tight_layout()
 plt.show()
 
 ```
+<img src="https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Zebrafish_melanomas_Domain.png?raw=true" width="600">
 
 ## 7. Marker genes detection
 
@@ -380,6 +382,8 @@ SAGE.plot.plot_marker_genes(
     palette_dict=cluster_palette
 ) 
 ```
+![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Zebrafish_melanomas_Topic_Domain_1.png)
+![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Zebrafish_melanomas_Topic_Domain_2.png)
 
 ## 8. Plot UMAP and PAGA graph
 
@@ -436,6 +440,7 @@ sc.pl.paga(adata,
 
 axes[1].set_title('PAGA', fontsize=20)
 ```
+![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Zebrafish_melanomas_UMAP_PAGA.png)
 
 ## 9. Plot Topic-gene UMAP
 
@@ -455,4 +460,4 @@ marker_genes_umap_df, selected_order = SAGE.utils.analyze_topics_and_umap(
                     )
 SAGE.plot.plot_umap(marker_genes_umap_df)
 ```
-
+![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/Zebrafish_melanomas_Topic_UMAP.png)
