@@ -1,6 +1,6 @@
 This tutorial showcases the application of **SAGE** to a **zebrafish melanoma spatial transcriptomics dataset**, aiming to assess the **cross-species generalizability** and spatial domain resolution capabilities of our unsupervised model.  We utilize three zebrafish melanoma samples (**A, B, and C**, Hunter et al., 2021), each accompanied by **H&E-stained tissue images** and **expert-curated spatial annotations**, including tumor tissue, normal tissue, and a transitional **tumor–muscle interface**. For this tutorial, we focus on **Sample B** as a representative example to demonstrate SAGE’s ability to delineate biologically meaningful spatial domains, particularly in the **interface region**—a biologically relevant boundary that marks the invasive front of the tumor.
 
-The dataset and annotations used here are publicly available from the original study (Hunter et al., 2021). For access to **preprocessed data** or **pretrained models**, please visit: ( ).
+The dataset and annotations used here are publicly available from the original study (Hunter et al., 2021). Due to the large size of the processed dataset, we have uploaded it to Figshare: 🔗 https://figshare.com/articles/dataset/Zebrafish_melanomas/29493044. Please download the dataset and place it in the appropriate directory before running this tutorial.
 
 ## Identify HSGs
 
