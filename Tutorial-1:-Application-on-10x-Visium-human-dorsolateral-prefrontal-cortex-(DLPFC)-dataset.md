@@ -1,74 +1,79 @@
-Here, we present a re-analysis of representative slice 151673 from the human dorsolateral prefrontal cortex (DLPFC) dataset. Maynard et al. manually annotated the cortical layers and white matter (WM) of the DLPFC based on morphological features and gene expression markers. The processed data can be accessed at the following link: 🔗 https://github.com/yihe-csu/SAGE/tree/main/Dataset/DLPFC_151673. This tutorial demonstrates how to identify spatial domains in 10X Visium spatial transcriptomics data using our unsupervised model, SAGE. 
+This tutorial uses 10x Visium slice 151673 from the human dorsolateral prefrontal cortex (DLPFC). Maynard et al. annotated the cortical layers and white matter using tissue morphology and gene expression markers. We use SAGE to select spatially informative genes and identify tissue domains.
+
+## Run the complete example
+
+Follow [How to use SAGE](https://github.com/yihe-csu/SAGE/wiki/How-to-use-SAGE) to install SAGE and Mclust. The repository includes the [expression matrix, spatial files, and layer annotations](https://github.com/yihe-csu/SAGE/tree/v1.2.0/Dataset/DLPFC_151673).
+
+From the repository root, run the [DLPFC tutorial script](https://github.com/yihe-csu/SAGE/blob/v1.2.0/Tutorials/SAGE_DLPFC_Domain_Prediction.py).
+
+```sh
+conda activate sage
+python Tutorials/SAGE_DLPFC_Domain_Prediction.py
+```
+
+Open `Result/DLPFC_151673/result_data/151673_Manual_Domain.png` to view the inferred domains alongside the manual annotations. The same directory contains the spot labels in `clusters.csv`, the embedding in `embedding.txt`, and the AnnData object in `result.h5`.
+
+## Explore the analysis step by step
+
+To follow the workflow interactively, start Python or a notebook in the repository root and run the blocks below in order.
+
+> The code below follows SAGE v1.2.0. The console output and figures come from the original SAGE v1.1.8 tutorial. Use them to follow the analysis. Timings, selected topics, cluster assignments, and scores may vary across runs.
 
 ## Identify HSGs
 
-## 1. Load SAGE and its dependent packages
+### 1. Load SAGE and its dependencies
 
 ```python
 import os
-import sys
+from pathlib import Path
+
 import numpy as np
 import pandas as pd
-import torch
-from sklearn import metrics
-import matplotlib.pyplot as plt
 import scanpy as sc
-import importlib
-sys.path.append(os.path.abspath("C://Users//heyi//Desktop/code_iteration/SAGE-main/"))
-```
-
-```python
+import torch
+import matplotlib.pyplot as plt
+from sklearn import metrics
 import SAGE
+
 print(SAGE.__version__)
 print(SAGE.__author__)
 print(SAGE.__email__)
 ```
 
-```
+**Original example output (SAGE 1.1.8)**
+
+```text
 1.1.8 
 Yi He
 heyi@stu.csust.edu.cn
 ```
 
-## 2. Set up the working environment and import data
+### 2. Load the slice and align the annotations
+
+Match annotations to expression barcodes before filtering spots with missing layer labels. The original example below shows the resulting AnnData object.
 
 ```python
-# Run device, by default, the package is implemented on 'cpu'. We recommend using GPU.
-device = torch.device('cuda:0' if torch.cuda.is_available() else 'cpu')
-# the location of R, which is necessary for mclust algorithm. Please replace the path below with local R installation path
-os.environ['R_HOME'] = 'E:\\R-4.4.1'
+base = Path(os.environ.get("SAGE_BASE_PATH", "."))
+folder = base / "Dataset" / "DLPFC_151673"
+output = base / "Result" / "DLPFC_151673" / "result_data"
+output.mkdir(parents=True, exist_ok=True)
+device = torch.device("cuda:0" if torch.cuda.is_available() else "cpu")
 
-base_path = "C:/Users/heyi/Desktop/code_iteration/SAGE-main"
-Dataset = "DLPFC_151673"
-
-file_fold = f'{base_path}/Dataset/{Dataset}/'
-# Set directory (If you want to use additional data, please change the file path)
-output_dir=f"{base_path}/Result/{Dataset}"
-output_process_dir = output_dir + "/process_data"
-output_result_dir = output_dir + "/result_data"
-if not os.path.exists(output_dir):
-    os.makedirs(output_dir)
-if not os.path.exists(output_process_dir):
-    os.makedirs(output_process_dir)
-if not os.path.exists(output_result_dir):
-    os.makedirs(output_result_dir)
-
-
-# Read data from input_dir
-adata = sc.read_visium(file_fold, count_file='filtered_feature_bc_matrix.h5', load_images=True)
+adata = sc.read_visium(folder, count_file="filtered_feature_bc_matrix.h5", load_images=True)
 adata.var_names_make_unique()
-adata.raw =adata.copy()
-
-# add ground_truth
-df_meta = pd.read_csv(file_fold + '/metadata.tsv', sep='\t')
-df_meta_layer = df_meta['layer_guess']
-adata.obs['ground_truth'] = df_meta_layer.values
-# filter out NA nodes
-adata = adata[~pd.isnull(adata.obs['ground_truth'])]
-adata
+adata.raw = adata.copy()
+meta = pd.read_csv(folder / "metadata.tsv", sep="\t")
+barcode = "barcode" if "barcode" in meta.columns else meta.columns[0]
+meta = meta.set_index(barcode, verify_integrity=True)
+if not adata.obs_names.isin(meta.index).all():
+    raise ValueError("Some expression barcodes are missing from metadata.tsv.")
+adata.obs["ground_truth"] = meta.loc[adata.obs_names, "layer_guess"].to_numpy()
+adata = adata[adata.obs["ground_truth"].notna()].copy()
 ```
 
-```
+**Original example output (SAGE 1.1.8)**
+
+```text
 View of AnnData object with n_obs × n_vars = 3611 × 33538
     obs: 'in_tissue', 'array_row', 'array_col', 'ground_truth'
     var: 'gene_ids', 'feature_types', 'genome'
@@ -76,10 +81,9 @@ View of AnnData object with n_obs × n_vars = 3611 × 33538
     obsm: 'spatial'
 ```
 
-## 3. Expression data preprocessing
+### 3. Preprocess gene expression
 
 ```python
-adata = adata.copy()
 sc.pp.filter_genes(adata, min_cells=5)
 sc.pp.filter_genes(adata, min_counts=5)
 sc.pp.highly_variable_genes(adata, flavor="seurat_v3", n_top_genes=3000)
@@ -88,7 +92,9 @@ sc.pp.log1p(adata)
 sc.pp.pca(adata, n_comps=50, mask_var="highly_variable", svd_solver='arpack')
 ```
 
-## 4. Multi-resolution Consensus Clustering
+### 4. Run multi-resolution consensus clustering
+
+SAGE combines Mclust partitions across several cluster counts. In v1.2.0, the consensus frequencies are stored in `adata.obsp["consensus_freq"]` and the preliminary domains in `adata.obs["pre_domain"]`.
 
 ```python
 con_method = "mclust"  #["leiden","mclust"]
@@ -110,7 +116,9 @@ SAGE.consensus_clustering(adata,
                           refinement=con_refine)
 ```
 
-```
+**Original example output (SAGE 1.1.8)**
+
+```text
 >>> Starting mclust clustering...
 Running mclust clustering:   0%|                                                                 | 0/7 [00:00<?, ?it/s]R[write to console]:                    __           __ 
    ____ ___  _____/ /_  _______/ /_
@@ -150,13 +158,17 @@ Running mclust clustering: 100%|████████████████
 >>> adata.obsm['clusters_results'] generated!
 ```
 
-## 5.Topic Selection via Supervised Learning
+### 5. Select topics
 
-```
+SAGE uses spatial autocorrelation and random forest feature importance to select expression topics.
+
+```python
 SAGE.preprocess.topics_selection(adata, n_topics=30)
 ```
 
-```python
+**Original example output (SAGE 1.1.8)**
+
+```text
 >>> Start the genes_mri calculation ...
 >>> Finish genes_mri calculation! Time taken: 8.41 seconds
 >>> adata.var['genes_mri'] generated!
@@ -171,7 +183,7 @@ SAGE.preprocess.topics_selection(adata, n_topics=30)
 >>> adata.uns['final_topics'] generate!
 ```
 
-## 6. Draw Topics detected by RF
+### 6. Visualize the selected topics
 
 ```python
 SAGE.plot.plot_topics(adata, 
@@ -189,13 +201,17 @@ SAGE.plot.plot_topics(adata,
 
 ![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/DLPFC_1515673_topic_plot.png)
 
-## 7. Construction of high-specificity genes (HSGs)
+### 7. Select high-specificity genes (HSGs)
+
+The Boolean mask in `adata.var["HSG"]` identifies the genes used to build the model input.
 
 ```python
 SAGE.preprocess.genes_selection(adata, n_genes=3000)
 ```
 
-```python
+**Original example output (SAGE 1.1.8)**
+
+```text
 percentile_genes
     Topic gene_lower  rank_lower gene_upper  rank_upper
 0       0      WASF1         113      DCTN6        2927
@@ -222,7 +238,9 @@ number_no_svgs:1289
 
 ## Clustering
 
-## 1. Consensus-driven Graph Construction
+### 1. Construct the spatial and feature graphs
+
+In v1.2.0, the spatial and feature graphs are stored in `adata.obsp["adj_opt"]` and `adata.obsp["adj_feat"]`. The original log below uses the earlier storage keys.
 
 ```python
 SAGE.preprocess.optimize_graph_topology(
@@ -234,14 +252,16 @@ SAGE.preprocess.optimize_graph_topology(
 )
 ```
 
-```python
+**Original example output (SAGE 1.1.8)**
+
+```text
 >>> Graph_coord constructed!
 >>> adata.obsm['adj_opt'] generate!
 >>> Graph_feat constructed!
 >>> adata.obsm['adj_feat'] generate!
 ```
 
-## 2. Draw SAG edge
+### 2. Visualize spatial graph pruning
 
 ```python
 SAGE.plot.plot_neighbors_cut(adata,
@@ -253,28 +273,28 @@ SAGE.plot.plot_neighbors_cut(adata,
                    colorbar_loc=None,
                    show=True)
 ```
+
 <img src="https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/DLPFC_151673_cut_plot.png?raw=true" width="400">
 
-
-## 3. Run SAGE
+### 3. Train SAGE
 
 ```python
-# define model
-model = SAGE.SAGE(adata, device=device, epochs=800)
+model = SAGE.SAGE(adata, device=device, epochs=int(os.environ.get("SAGE_EPOCHS", "800")))
 adata = model.train()
 ```
 
-```
+**Original example output (SAGE 1.1.8)**
+
+```text
 Optimization finished for ST data
 ```
 
-## 4. Domain clustering
+### 4. Identify spatial domains
+
+For this slice, the number of distinct reference labels sets the target cluster count. Mclust groups spots using the joint embedding. SAGE stores the initial labels in `adata.obs["mclust"]` and the refined labels in `adata.obs["domain"]`.
 
 ```python
 n_clusters = len(adata.obs["ground_truth"].unique())
-```
-
-```python
 SAGE.utils.clustering(adata, 
                      data= adata.obsm["emb_latent_att"], 
                      method='mclust', 
@@ -284,32 +304,33 @@ SAGE.utils.clustering(adata,
                      refinement=True)
 ```
 
-```python
+**Original example output (SAGE 1.1.8)**
+
+```text
 fitting ...
   |======================================================================| 100%
 >>> Clustering completed using mclust with 7 clusters.
 >>> adata.obsm['domain'] & ['mclust'] generate!
 ```
 
-## 5. Save result
+### 5. Save the results
 
 ```python
-adata.write_h5ad(output_result_dir+"/result.h5")
-clusters = adata.obs["domain"] 
-clusters.to_csv(output_result_dir+f"/clusters.csv",header = False)
-embedding = adata.obsm["emb_latent_att"]
-np.savetxt(output_result_dir+"/embedding.txt",embedding)
-
-SAGE.utils.export_H_zscore_to_csv(adata, out_dir=output_process_dir)
-SAGE.utils.export_Corr_to_csv(adata, out_dir=output_process_dir)
+adata.write_h5ad(output / "result.h5")
+adata.obs["domain"].to_csv(output / "clusters.csv", header=False)
+np.savetxt(output / "embedding.txt", adata.obsm["emb_latent_att"])
+process = output.parent / "process_data"
+process.mkdir(parents=True, exist_ok=True)
+SAGE.utils.export_H_zscore_to_csv(adata, out_dir=str(process))
+SAGE.utils.export_Corr_to_csv(adata, out_dir=str(process))
 ```
 
-## 6. Plot clustering results
+### 6. Compare inferred domains with manual annotations
+
+The plot title reports the normalized mutual information (NMI) calculated for your run. The figure below retains the score from the original tutorial.
 
 ```python
-# Read data
-adata = sc.read(output_result_dir+'/result.h5')
-
+adata = sc.read_h5ad(output / "result.h5")
 # Plot clustering results and Calculate NMI
 combine_palette = {
     '0': '#F4E8B8',   '1': '#058187',   '2': '#632621',   '3': '#F4E8B8',
@@ -332,17 +353,17 @@ sc.pl.spatial(adata,
             ncols = 2,
             size = 1,
             show= False)
+plt.show()
 ```
+
 ![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/DLPFC_151673_Manual_Domain.png)
 
-## 7. Plot UMAP and PAGA graph
+### 7. Visualize UMAP and PAGA
+
+UMAP shows the learned embedding in two dimensions. PAGA summarizes connectivity between groups defined by the manual annotations.
 
 ```python
-SAGE_embed = pd.read_csv(output_result_dir+"/embedding.txt",header = None, delim_whitespace=True)
-labels_true = adata.obs["ground_truth"].copy()
-SAGE_embed.index = labels_true.index
-adata.obsm["SAGE"] = SAGE_embed
-
+adata.obsm["SAGE"] = adata.obsm["emb_latent_att"].copy()
 # Plot
 plt.rcParams["figure.figsize"] = (6,5)
 sc.pp.neighbors(adata, use_rep="SAGE")
@@ -385,5 +406,7 @@ sc.pl.paga(adata,
            show=False)
 
 axes[1].set_title('PAGA', fontsize=25)
+plt.show()
 ```
+
 ![](https://github.com/yihe-csu/SAGE/blob/main/docs/imgs/DLPFC_151673_UMAP_PAGA.png)
